@@ -52,45 +52,63 @@ def display_all(volunteers):
 
 def query_volunteer(volunteers):
     """查询指定志愿者的时长"""
-    name = input("\n请输入要查询的志愿者姓名：").strip()
-    if not name:
-        print("姓名不能为空，请重新输入")
-        return
-    found = False
-    for volunteer in volunteers:
-        if volunteer["name"] == name:
-            print(f"\n找到志愿者：{name}")
-            print(f"   学号：{volunteer['id']} | 志愿时长：{volunteer['hours']}小时")
-            found = True
-            break
-    if not found:
-        print(f"\n未找到名为「{name}」的志愿者")
+    try:
+        name = input("\n请输入要查询的志愿者姓名：").strip()
+        if not name:
+            print("姓名不能为空，请重新输入")
+            return
+        found = False
+        for volunteer in volunteers:
+            if volunteer["name"] == name:
+                print(f"\n找到志愿者：{name}")
+                print(f"   学号：{volunteer['id']} | 志愿时长：{volunteer['hours']}小时")
+                found = True
+                break
+        if not found:
+            print(f"\n未找到名为「{name}」的志愿者")
+    except (EOFError, KeyboardInterrupt):
+        print("\n输入操作被取消，返回主菜单")
 
 def add_volunteer(volunteers):
     """添加新志愿者，并自动保存数据"""
-    print("\n添加新志愿者：")
-    id = input("请输入学号：").strip()
-    name = input("请输入姓名：").strip()
-    if not id or not name:
-        print("学号和姓名不能为空，请重新操作")
-        return
     try:
-        hours = int(input("请输入志愿时长（小时）：").strip())
-        if hours < 0:
-            raise ValueError("时长不能为负数")
-    except ValueError as e:
-        print(f"志愿时长输入错误：{str(e)}，请输入非负整数")
-        return
-    # 检查学号是否重复
-    for volunteer in volunteers:
-        if volunteer["id"] == id:
-            print(f"学号「{id}」已存在，请勿重复添加")
+        print("\n添加新志愿者：")
+        id = input("请输入学号：").strip()
+        name = input("请输入姓名：").strip()
+        if not id or not name:
+            print("学号和姓名不能为空，请重新操作")
             return
-    # 添加志愿者并保存
-    new_volunteer = {"id": id, "name": name, "hours": hours}
-    volunteers.append(new_volunteer)
-    print(f"\n已成功添加志愿者：{name}（学号：{id}，时长：{hours}小时）")
-    save_volunteers(volunteers)
+        try:
+            hours = int(input("请输入志愿时长（小时）：").strip())
+            if hours < 0:
+                raise ValueError("时长不能为负数")
+        except ValueError as e:
+            print(f"志愿时长输入错误：{str(e)}，请输入非负整数")
+            return
+        # 检查学号是否重复
+        for volunteer in volunteers:
+            if volunteer["id"] == id:
+                print(f"学号「{id}」已存在，请勿重复添加")
+                return
+        # 添加志愿者并保存
+        new_volunteer = {"id": id, "name": name, "hours": hours}
+        volunteers.append(new_volunteer)
+        print(f"\n已成功添加志愿者：{name}（学号：{id}，时长：{hours}小时）")
+        save_volunteers(volunteers)
+    except (EOFError, KeyboardInterrupt):
+        print("\n输入操作被取消，返回主菜单")
+
+     
+def get_user_choice():
+    """安全地获取用户输入"""
+    try:
+        return input("请输入您的选择（1/2/3/6/4）：").strip()
+    except (EOFError, KeyboardInterrupt):
+        print("\n\n检测到输入异常，程序将退出")
+        return "4"  # 返回退出选项
+    except Exception as e:
+        print(f"\n输入错误：{str(e)}")
+        return ""
 
 def main():
     """主函数：程序入口和菜单逻辑"""
@@ -109,7 +127,7 @@ def main():
 4. 退出系统
 ==============================
         """)
-        choice = input("请输入您的选择（1/2/3/6/4）：").strip()
+        choice = get_user_choice()
         # 菜单逻辑处理
         if choice == "1":
             display_all(volunteers)
